@@ -1,0 +1,14 @@
+{
+  "name": "2026 FIFA World Cup Simulator",
+  "entry": "index.html",
+  "type": "static-html",
+  "requires_build": false,
+  "source_file": "world_cup_2026_rich_simulator(2).html",
+  "checks": {
+    "has_doctype": true,
+    "has_title": true,
+    "has_script": true,
+    "has_groups_data": true,
+    "has_bracket_data": true
+  }
+}

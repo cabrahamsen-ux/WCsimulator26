@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>2026 World Cup Rich Simulator</title>
+<style>
+:root{--bg:#0b1220;--card:#111a2e;--muted:#8fa3c7;--text:#eaf0ff;--accent:#61dafb;--line:#23314f;--good:#86efac;--warn:#fde68a;--bad:#fca5a5}
+*{box-sizing:border-box} body{margin:0;background:linear-gradient(180deg,#08101f,#101827);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif} header{padding:22px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(8,16,31,.94);backdrop-filter:blur(8px);z-index:5} h1{font-size:24px;margin:0 0 6px} .sub{color:var(--muted);font-size:14px;line-height:1.4}.wrap{max-width:1280px;margin:0 auto;padding:16px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}button,select,input,textarea{font:inherit}button{background:#1b2a49;color:var(--text);border:1px solid #31456e;border-radius:10px;padding:8px 10px;cursor:pointer}button:hover{border-color:var(--accent)}button.primary{background:#0b6477;border-color:#0ea5b7}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:12px}.card{background:rgba(17,26,46,.94);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 8px 30px rgba(0,0,0,.15)}h2{font-size:18px;margin:4px 0 12px}h3{font-size:16px;margin:0 0 8px}.team{display:grid;grid-template-columns:28px 1fr auto auto;gap:8px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:12px;margin:6px 0;background:#0d1729}.pos{color:var(--muted);font-weight:700}.tag{font-size:12px;color:#dbeafe;background:#1e3a8a;border:1px solid #2f56bb;border-radius:999px;padding:2px 7px}.team.third .tag{background:#78350f;border-color:#b45309}.team.out{opacity:.55}.small{font-size:12px;color:var(--muted)}.section{margin:18px 0}.bestthird{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}.thirdrow{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--line);border-radius:12px;background:#0d1729}.thirdrow input{width:20px;height:20px}.bracket{display:grid;grid-template-columns:repeat(5,minmax(240px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}.round{min-width:240px}.match{background:#0d1729;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;padding:9px}.match-title{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px;margin-bottom:6px}.pick{display:block;width:100%;text-align:left;margin:5px 0;padding:8px;border-radius:10px;border:1px solid #25385e;background:#121f37}.pick.winner{background:#064e3b;border-color:#22c55e;color:#ecfdf5}.pick:disabled{opacity:.5;cursor:not-allowed}.slot{font-size:12px;color:var(--muted)}.notice{border:1px solid #6b5e1a;background:#2d270e;color:#fff8d0;border-radius:14px;padding:10px;margin-bottom:12px}.sources{font-size:12px;color:var(--muted);line-height:1.5}.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;align-items:center;justify-content:center;padding:16px}.modal.active{display:flex}.modal .card{width:min(900px,100%)}textarea{width:100%;min-height:260px;background:#08101f;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.tab{background:#101a2e}.tab.active{background:#0b6477;border-color:#0ea5b7}@media print{header,.toolbar,.tabs,.notice button{display:none}body{background:#fff;color:#000}.card,.match,.team,.thirdrow{break-inside:avoid;background:#fff;color:#000;border-color:#bbb}.sub,.small,.slot,.match-title,.sources{color:#555}.bracket{overflow:visible;grid-template-columns:repeat(5,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>2026 FIFA World Cup Simulator</h1><div class="sub">Rank the 12 groups, select the eight best third-place teams, then pick winners through the Round of 32, Round of 16, quarterfinals, semifinals and final. Saves automatically in this browser.</div><div class="toolbar"><button class="primary" onclick="save()">Save</button><button onclick="resetAll()">Reset picks</button><button onclick="exportState()">Export picks</button><button onclick="openImport()">Import picks</button><button onclick="window.print()">Print / PDF</button></div></div></header>
+<main class="wrap">
+<div class="tabs"><button class="tab active" onclick="showTab('groups',this)">1. Groups</button><button class="tab" onclick="showTab('third',this)">2. Best third-place teams</button><button class="tab" onclick="showTab('bracket',this)">3. Bracket</button></div>
+<section id="groups" class="section"><div class="notice">Move teams up or down to set each group table. Top two advance automatically. The third-place team becomes eligible for the best-third-place ranking.</div><div id="groupsGrid" class="grid"></div></section>
+<section id="third" class="section" style="display:none"><div class="notice">FIFA advances the top two in each group plus the eight best third-place teams. Use these checkboxes to choose the eight third-place teams. If more or fewer than eight are selected, bracket third-place slots will stay editable but incomplete.</div><div id="thirdGrid" class="bestthird"></div></section>
+<section id="bracket" class="section" style="display:none"><div class="notice">Third-place opponents are assigned using the official possible slots. Because the exact Annex C mapping is scenario-based, each third-place slot below is editable from your eight selected third-place teams.</div><div id="championBox" class="notice"></div><div id="bracketGrid" class="bracket"></div></section>
+<section class="section card sources"><strong>Data notes:</strong> Groups use the current 2026 World Cup draw. The format is 12 groups of four, with group winners, runners-up and the eight best third-place teams reaching the Round of 32. Round of 32 seeded slots follow the published FIFA match schedule structure, with third-place slots represented as editable eligible ranges.</section>
+</main>
+<div class="modal" id="importModal"><div class="card"><h2>Import picks</h2><textarea id="importText" placeholder="Paste exported JSON here"></textarea><div class="toolbar"><button class="primary" onclick="doImport()">Import</button><button onclick="closeImport()">Cancel</button></div></div></div>
+<script>
+const groups={
+A:['Mexico','South Africa','Korea Republic','Czechia'],
+B:['Canada','Bosnia and Herzegovina','Qatar','Switzerland'],
+C:['Brazil','Morocco','Haiti','Scotland'],
+D:['United States','Paraguay','Australia','Türkiye'],
+E:['Germany','Curaçao',"Côte d'Ivoire",'Ecuador'],
+F:['Netherlands','Japan','Sweden','Tunisia'],
+G:['Belgium','Egypt','Iran','New Zealand'],
+H:['Spain','Cabo Verde','Saudi Arabia','Uruguay'],
+I:['France','Senegal','Iraq','Norway'],
+J:['Argentina','Algeria','Austria','Jordan'],
+K:['Portugal','DR Congo','Uzbekistan','Colombia'],
+L:['England','Croatia','Ghana','Panama']
+};
+const r32=[
+{id:73,a:'2A',b:'2B'}, {id:74,a:'1E',b:'3A/B/C/D/F'}, {id:75,a:'1F',b:'2C'}, {id:76,a:'1C',b:'2F'},
+{id:77,a:'1I',b:'3C/D/F/G/H'}, {id:78,a:'2E',b:'2I'}, {id:79,a:'1A',b:'3C/E/F/H/I'}, {id:80,a:'1L',b:'3E/H/I/J/K'},
+{id:81,a:'1D',b:'3B/E/F/I/J'}, {id:82,a:'1G',b:'3A/E/H/I/J'}, {id:83,a:'2K',b:'2L'}, {id:84,a:'1H',b:'2J'},
+{id:85,a:'1B',b:'3E/F/G/I/J'}, {id:86,a:'2D',b:'2G'}, {id:87,a:'1J',b:'2H'}, {id:88,a:'1K',b:'3D/E/I/J/L'}
+];
+const next={73:89,75:89,74:90,77:90,76:91,78:91,79:92,80:92,83:93,84:93,81:94,82:94,86:95,88:95,85:96,87:96,89:97,90:97,93:98,94:98,91:99,92:99,95:100,96:100,97:101,98:101,99:102,100:102,101:103,102:103};
+const roundNames={r32:'Round of 32',r16:'Round of 16',qf:'Quarterfinals',sf:'Semifinals',final:'Final'};
+let state=JSON.parse(localStorage.getItem('wc26rich')||'null')||{orders:JSON.parse(JSON.stringify(groups)),thirdSelected:[],thirdSlots:{},winners:{}};
+function save(){localStorage.setItem('wc26rich',JSON.stringify(state));}
+function showTab(id,btn){document.querySelectorAll('main section').forEach(s=>s.style.display='none');document.getElementById(id).style.display='block';document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');render();}
+function move(g,i,d){let arr=state.orders[g];let j=i+d;if(j<0||j>3)return;[arr[i],arr[j]]=[arr[j],arr[i]];clearWinners();save();render();}
+function clearWinners(){state.winners={};state.thirdSlots={};}
+function codeToTeam(code){let m=code.match(/^([123])([A-L])$/); if(!m)return code; return state.orders[m[2]][Number(m[1])-1];}
+function thirdOptions(slot){let letters=slot.replace('3','').split('/'); return letters.map(g=>({g,team:state.orders[g][2]})).filter(x=>state.thirdSelected.includes(x.g));}
+function slotTeam(slot){if(slot.startsWith('3')){let chosen=state.thirdSlots[slot]; if(chosen) return state.orders[chosen][2]; let opts=thirdOptions(slot); return opts[0]?.team || '';} return codeToTeam(slot);}
+function renderGroups(){let el=document.getElementById('groupsGrid'); el.innerHTML=''; Object.keys(groups).forEach(g=>{let c=document.createElement('div');c.className='card';c.innerHTML=`<h3>Group ${g}</h3>`;state.orders[g].forEach((t,i)=>{let div=document.createElement('div');div.className='team '+(i==2?'third ':'')+(i>2?'out':'');div.innerHTML=`<div class="pos">${i+1}</div><div>${t}<div class="small">${i<2?'Auto-qualifier':i==2?'Third-place candidate':'Eliminated'}</div></div><span class="tag">${i==0?'1'+g:i==1?'2'+g:i==2?'3'+g:'out'}</span><div><button onclick="move('${g}',${i},-1)">↑</button><button onclick="move('${g}',${i},1)">↓</button></div>`;c.appendChild(div);});el.appendChild(c);});}
+function renderThird(){let el=document.getElementById('thirdGrid'); el.innerHTML=''; Object.keys(groups).forEach(g=>{let row=document.createElement('label');row.className='thirdrow';let checked=state.thirdSelected.includes(g);row.innerHTML=`<input type="checkbox" ${checked?'checked':''} onchange="toggleThird('${g}',this.checked)"><strong>3${g}</strong> <span>${state.orders[g][2]}</span>`;el.appendChild(row);}); let count=document.createElement('div');count.className='notice';count.innerHTML=`Selected: <strong>${state.thirdSelected.length}/8</strong>`;el.prepend(count);}
+function toggleThird(g,on){if(on&&!state.thirdSelected.includes(g)) state.thirdSelected.push(g); if(!on) state.thirdSelected=state.thirdSelected.filter(x=>x!==g); state.thirdSelected.sort(); clearWinners(); save(); render();}
+function buildMatches(){let matches={}; r32.forEach(m=>matches[m.id]={id:m.id,round:'r32',aSlot:m.a,bSlot:m.b}); for(let id=89;id<=96;id++)matches[id]={id,round:'r16'}; for(let id=97;id<=100;id++)matches[id]={id,round:'qf'}; matches[101]={id:101,round:'sf'};matches[102]={id:102,round:'sf'};matches[103]={id:103,round:'final'}; let byNext={}; Object.entries(next).forEach(([from,to])=>{(byNext[to] ||= []).push(Number(from));}); Object.entries(byNext).forEach(([to,froms])=>{froms.sort((a,b)=>a-b); matches[to].aFrom=froms[0]; matches[to].bFrom=froms[1];}); return matches;}
+function getSide(m,side){if(m[side+'Slot']) return slotTeam(m[side+'Slot']); let from=m[side+'From']; return from?state.winners[from]||'':'';}
+function downstreamOf(start){let out=[];let cur=start;while(next[cur]){cur=next[cur];out.push(cur);}return out;}
+function pick(id,team){state.winners[id]=team; downstreamOf(id).forEach(mid=>delete state.winners[mid]); save(); renderBracket();}
+function renderBracket(){let grid=document.getElementById('bracketGrid'); grid.innerHTML=''; let champ=document.getElementById('championBox'); if(champ) champ.innerHTML=state.winners[103]?`Projected champion: <strong>${state.winners[103]}</strong>`:'Pick through the final to see your projected champion.'; const matches=buildMatches(); const rounds=['r32','r16','qf','sf','final']; rounds.forEach(r=>{let col=document.createElement('div');col.className='round card';col.innerHTML=`<h3>${roundNames[r]}</h3>`;Object.values(matches).filter(m=>m.round==r).forEach(m=>{let a=getSide(m,'a'), b=getSide(m,'b'); let div=document.createElement('div');div.className='match';let controls=''; if(m.aSlot&&m.aSlot.startsWith('3')) controls+=thirdSelect(m.aSlot); if(m.bSlot&&m.bSlot.startsWith('3')) controls+=thirdSelect(m.bSlot);div.innerHTML=`<div class="match-title"><span>Match ${m.id}</span><span>${m.aSlot||('W'+m.aFrom)} vs ${m.bSlot||('W'+m.bFrom)}</span></div>${controls}<button class="pick ${state.winners[m.id]==a?'winner':''}" ${!a?'disabled':''} onclick="pick(${m.id},'${esc(a)}')">${a||'TBD'}</button><button class="pick ${state.winners[m.id]==b?'winner':''}" ${!b?'disabled':''} onclick="pick(${m.id},'${esc(b)}')">${b||'TBD'}</button>`;col.appendChild(div);}); grid.appendChild(col);});}
+function thirdSelect(slot){let opts=thirdOptions(slot);let val=state.thirdSlots[slot]||'';return `<div class="slot">Choose ${slot}: <select onchange="state.thirdSlots['${slot}']=this.value; save(); renderBracket();"><option value="">Auto / TBD</option>${opts.map(o=>`<option value="${o.g}" ${val==o.g?'selected':''}>3${o.g} — ${o.team}</option>`).join('')}</select></div>`;}
+function esc(s){return String(s).replaceAll("'","&#39;")}
+function render(){renderGroups();renderThird();renderBracket();}
+function resetAll(){if(confirm('Clear all rankings and picks?')){localStorage.removeItem('wc26rich');location.reload();}}
+function exportState(){navigator.clipboard?.writeText(JSON.stringify(state,null,2)); alert('Picks copied to clipboard.');}
+function openImport(){document.getElementById('importModal').classList.add('active')}
+function closeImport(){document.getElementById('importModal').classList.remove('active')}
+function doImport(){try{let s=JSON.parse(document.getElementById('importText').value); if(!s.orders||!s.thirdSelected||!s.thirdSlots||!s.winners) throw new Error('missing fields'); state=s; save(); closeImport(); render(); alert('Imported.');}catch(e){alert('Could not import JSON or it is missing simulator fields.');}}
+render();
+</script>
+</body></html>
